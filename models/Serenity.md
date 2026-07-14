@@ -1,0 +1,22 @@
+- Database for two supplies
+- create Lpos
+- Receiving of stocks
+- Aspects of bom and expenses
+- reports for valuation and reordering of stock
+- Product attribute for kpi
+- Invoice validation stage
+- Invoicing in POS
+- POS attributes for kpi
+- Workflows for POS
+- Multi-Warehouse
+- Inventory report
+- using FIFO or average cost for valuation
+- invoicing in POS
+- POS attributes for kpi
+- Workflows for POS
+- Multi-Warehouse
+- Inventory report
+- using FIFO or average cost for valuation
+- invoicing in POS
+- POS attributes for kpi
+- Workflows for POS 

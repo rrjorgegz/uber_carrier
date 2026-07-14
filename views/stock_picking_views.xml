@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_uber_delivery_custom" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.uber.delivery.custom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <!-- 'Canceled by Uber Direct', -->
+            <!-- 'Canceled by Merchant', -->
+            <!-- 'Returned by Uber', -->
+            <!-- 'Returned to Sender' -->            
+            <!-- <xpath expr="//button[@name='send_to_shipper']" position="replace">
+                <button name="send_to_shipper" 
+                        string="Call Uber" 
+                        type="object"
+                        class="oe_highlight"
+                        invisible="carrier_tracking_ref or delivery_type in ['fixed','base_on_rule'] or not delivery_type or state != 'done' or picking_type_code == 'incoming' or delivery_status in [
+                                    'Pending Courier Assignment',
+                                    'Courier En Route to Pickup',
+                                    'Courier Arriving at Pickup',
+                                    'Pickup Completed',
+                                    'Courier En Route to Dropoff',
+                                    'Courier Arriving at Dropoff',
+                                    'Delivered'
+                                ]" 
+                        data-hotkey="shift+v"/>
+            </xpath>   -->
+
+            <button name="send_to_shipper" position="replace">
+                <button name="send_to_shipper" 
+                        string="Call Uber" 
+                        type="object"
+                        class="oe_highlight"
+                        invisible="delivery_type in ['fixed','base_on_rule'] or not delivery_type or state != 'done' or picking_type_code == 'incoming' or (delivery_status in [
+                                    'Pending Courier Assignment',
+                                    'Courier En Route to Pickup',
+                                    'Courier Arriving at Pickup',
+                                    'Pickup Completed',
+                                    'Courier En Route to Dropoff',
+                                    'Courier Arriving at Dropoff',
+                                    'Delivered'
+                                ] and delivery_status not in [
+                                    'Canceled by Uber Direct',
+                                    'Canceled by Merchant',
+                                    'Returned by Uber',
+                                    'Returned to Sender'
+                                ])"
+                        data-hotkey="shift+v"/>
+            </button>
+            <xpath expr="//div[@name='tracking']/button[@name='cancel_shipment']" position="replace"/>
+            <xpath expr="//div[@name='button_box']/button[@name='open_website_url']" position="after">
+                <button type="object" name="cancel_shipment" class="oe_stat_button" icon="fa-times" string="Cancel Delivery"
+                        confirm="Cancelling a delivery may not be undoable. Are you sure you want to continue?"
+                        invisible="not carrier_tracking_ref or delivery_status in ['canceled','Canceled by Uber Direct', 'Delivered', 'Returned to Sender'] or delivery_type != 'uber_direct' or state != 'done'"/>
+            </xpath>
+
+
+            
+            <xpath expr="//button[@name='send_to_shipper']" position="after">
+                <button name="action_update_uber_delivery" string="Update Delivery" type="object"
+                        class="oe_highlight"
+                        invisible="delivery_type != 'uber_direct' or not delivery_id
+                        or uber_delivery_workflow_state in ['pickup_complete', 'courier_dropoff_en_route', 'delivered']"/>
+                
+                 <button 
+                    name="%(action_uber_direct_get_delivery_wizard)d"
+                    class="oe_highlight"
+                    string=" Get Delivery"
+                    type="action"
+                    context="{'default_uber_delivery_id_input': delivery_id}"
+                    invisible="delivery_type != 'uber_direct' or not delivery_id"/>                 
+                
+            </xpath>
+            
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Courier &amp; Status Information" name="delivery_status_info" invisible="delivery_type != 'uber_direct'">
+                    <group string="Status Information">
+                        <field name="uber_delivery_workflow_state" readonly="1"/>
+                        <field name="delivery_id" readonly="1"/>
+                        <field name="tracking_url" widget="url" readonly="1"/> 
+                        <field name="delivery_status" readonly="1"/>
+                        <field name="delivery_fee" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                        <field name="external_delivery_id" readonly="1"/>
+                    </group>                            
+                    <group string="Courier Details"> 
+                        <field name="courier_name"/>
+                        <field name="courier_phone" widget="phone"/>
+                        <field name="courier_vehicle_type"/>
+                        <field name="courier_vehicle_color"/>
+                        <field name="courier_vehicle_make"/>
+                        <field name="courier_vehicle_model"/>
+                        <field name="courier_license_plate"/>
+                    </group>
+                    <group string="Courier Location"> 
+                        <field name="courier_lat" /> 
+                        <field name="courier_lng" /> 
+                        <field name="courier_imminent" widget="toggle_button"/>
+                        <field name="x_uber_pickup_eta" />
+                        <field name="x_uber_dropoff_eta" />
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='operations']" position="after">
+                <page string="Delivery Options" name="delivery_options" invisible="delivery_type != 'uber_direct'">
+                                          
+                    <group string="Delivery Settings">
+                        <field name="x_uber_deliverable_action"/>
+                        <field name="x_uber_undeliverable_action"/>
+                        
+                        <field name="x_pickup_notes"/>
+                        <field name="x_uber_dropoff_notes"/>
+                    </group>
+
+                    <group string="Pickup Schedule">
+                        <field name="x_uber_pickup_ready_dt"/>
+                        <field name="x_uber_pickup_deadline_dt"/>
+                    </group>
+                    <group string="Dropoff Schedule">
+                        <field name="x_uber_dropoff_ready_dt"/>
+                        <field name="x_uber_dropoff_deadline_dt"/>
+                    </group>
+
+                    <group string="Dropoff Verification Requirements">
+                        <group>
+                            <field name="x_uber_dropoff_signature_enabled"/>
+                            <field name="x_uber_dropoff_signature_collect_name" />
+                            <field name="x_uber_dropoff_signature_collect_relationship" />
+                        </group>
+                    </group>
+                            
+                    <group string="Barcodes to Scan">
+                        <field name="x_uber_dropoff_barcodes_ids">
+                            <list editable="bottom">
+                                <field name="value"/>
+                                <field name="type"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string= "Other Verification Option">
+
+                        <field name="x_uber_dropoff_pincode_enabled"/>
+                        
+                        <field name="x_uber_dropoff_identification_min_age"/>
+
+                        <field name="x_uber_dropoff_picture_required"/>
+                    </group>    
+                    
+                </page>
+                <page string="Refund Information" name="uber_refund_info" invisible="delivery_type != 'uber_direct'">
+                    <group>
+                        <field name="x_uber_refund_id"/>
+                        <field name="x_uber_refund_requested_at"/>
+                        <field name="x_uber_refund_reason"/>
+                    </group>
+                    <group>
+                        <field name="x_uber_refund_currency_id" />
+                        <field name="x_uber_total_partner_refund" widget="monetary" options="{'currency_field': 'x_uber_refund_currency_id'}"/>
+                        <field name="x_uber_total_uber_refund" widget="monetary" options="{'currency_field': 'x_uber_refund_currency_id'}"/>
+                    </group>
+                </page>
+            </xpath>
+    
+        </field>
+    </record>
+</odoo>

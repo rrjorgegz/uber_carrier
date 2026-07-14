@@ -1,0 +1,6 @@
+"id","name","model_id:id","group_id:id","perm_read","perm_write","perm_create","perm_unlink"
+"access_uber_direct_delivery_record","uber.direct.delivery.record.access","model_uber_direct_delivery_record","base.group_user",1,1,1,1
+"access_uber_direct_list_deliveries_wizard","uber.direct.list.deliveries.wizard.access","model_uber_direct_list_deliveries_wizard","base.group_user",1,1,1,1
+"access_uber_direct_get_delivery_wizard","uber.direct.get.delivery.wizard.access","model_uber_direct_get_delivery_wizard","base.group_user",1,1,1,1
+"access_uber_direct_manifest_item_user","Uber Direct Manifest Item User Access","model_uber_direct_manifest_item","base.group_user",1,1,1,1
+"access_uber_delivery_barcode_user","uber.delivery.barcode.user","model_uber_delivery_barcode","base.group_user",1,1,1,1
